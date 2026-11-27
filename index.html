@@ -2772,6 +2772,13 @@ function App(){
       clearTimeout(timer);
       let out = {};
       try{ out = await res.json(); }catch(e){}
+      /* הבוט למטה (502/503/504 חוזרים מהשרת מיד): לא משאירים את המשפחה בלי רשימת קניות.
+         שומרים ישירות כמו בהזנה ידנית, לפי הלשונית שפתוחה. רק על כשל מהיר — על
+         timeout לא, כי אז ייתכן שהבוט דווקא שמר, והפריט היה נכפל. */
+      if (res.status===502 || res.status===503 || res.status===504){
+        await saveWithoutBot(raw);
+        return;
+      }
       if (!res.ok){
         setText(raw);
         notify(out.message || (res.status===401 ? 'הטוקן לא תקין — בדקו בהגדרות' : 'הבוט החזיר שגיאה ('+res.status+')'));
@@ -2780,15 +2787,26 @@ function App(){
       notify(out.message || 'נקלט');
       load();                    /* לא מחכים ל-realtime — התשובה מיידית */
     }catch(e){
-      setText(raw);
-      notify(e.name === 'AbortError' ? 'הבוט לא ענה בזמן — נסו שוב' : 'אין קשר לבוט. בדקו את הכתובת בהגדרות');
+      if (e.name === 'AbortError'){
+        setText(raw);
+        notify('הבוט לא ענה בזמן — נסו שוב');
+      } else {
+        await saveWithoutBot(raw);
+      }
     }finally{
       setAiBusy(false);
     }
   };
 
-  const add = async () => {
-    const raw = text.trim(); if (!raw) return;
+  /* גיבוי כשהבוט לא זמין: ההוספה הידנית הרגילה. הלשונית הפעילה קובעת אם זו קנייה או משימה */
+  const saveWithoutBot = async (raw) => {
+    notify('הבוט לא זמין כרגע — נשמר ישירות ב' + (cat==='grocery' ? 'קניות' : 'משימות') + ', בלי AI');
+    await add(raw);
+  };
+
+  /* onClick מעביר אירוע כארגומנט ראשון — רק מחרוזת נחשבת טקסט שהועבר במפורש */
+  const add = async (given) => {
+    const raw = (typeof given === 'string' ? given : text).trim(); if (!raw) return;
     const chosen = assignee === 'shared' ? 'app' : assignee;
     const minSort = itemsRef.current.reduce((m,i)=>Math.min(m, sortOf(i)), 0);
     let title = raw;
@@ -3592,7 +3610,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
      עורכים את ה-JSX ולא מריצים את הבנייה מחדש, החתימה לא תתאים והאפליקציה
      תתרגם בעצמה בזמן ריצה — כלומר עריכה ישירה תמיד עובדת, רק לאט יותר.
      נבנה ע"י scripts/build-compiled.ps1 (ראו HANDOFF.md). -->
-<script type="text/plain" id="app-compiled" data-sig="18rzj70.190396">
+<script type="text/plain" id="app-compiled" data-sig="reze38.191182">
 const {
   useState,
   useEffect,
@@ -6538,6 +6556,13 @@ function App() {
       try {
         out = await res.json();
       } catch (e) {}
+      /* הבוט למטה (502/503/504 חוזרים מהשרת מיד): לא משאירים את המשפחה בלי רשימת קניות.
+         שומרים ישירות כמו בהזנה ידנית, לפי הלשונית שפתוחה. רק על כשל מהיר — על
+         timeout לא, כי אז ייתכן שהבוט דווקא שמר, והפריט היה נכפל. */
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        await saveWithoutBot(raw);
+        return;
+      }
       if (!res.ok) {
         setText(raw);
         notify(out.message || (res.status === 401 ? 'הטוקן לא תקין — בדקו בהגדרות' : 'הבוט החזיר שגיאה (' + res.status + ')'));
@@ -6546,14 +6571,26 @@ function App() {
       notify(out.message || 'נקלט');
       load(); /* לא מחכים ל-realtime — התשובה מיידית */
     } catch (e) {
-      setText(raw);
-      notify(e.name === 'AbortError' ? 'הבוט לא ענה בזמן — נסו שוב' : 'אין קשר לבוט. בדקו את הכתובת בהגדרות');
+      if (e.name === 'AbortError') {
+        setText(raw);
+        notify('הבוט לא ענה בזמן — נסו שוב');
+      } else {
+        await saveWithoutBot(raw);
+      }
     } finally {
       setAiBusy(false);
     }
   };
-  const add = async () => {
-    const raw = text.trim();
+
+  /* גיבוי כשהבוט לא זמין: ההוספה הידנית הרגילה. הלשונית הפעילה קובעת אם זו קנייה או משימה */
+  const saveWithoutBot = async raw => {
+    notify('הבוט לא זמין כרגע — נשמר ישירות ב' + (cat === 'grocery' ? 'קניות' : 'משימות') + ', בלי AI');
+    await add(raw);
+  };
+
+  /* onClick מעביר אירוע כארגומנט ראשון — רק מחרוזת נחשבת טקסט שהועבר במפורש */
+  const add = async given => {
+    const raw = (typeof given === 'string' ? given : text).trim();
     if (!raw) return;
     const chosen = assignee === 'shared' ? 'app' : assignee;
     const minSort = itemsRef.current.reduce((m, i) => Math.min(m, sortOf(i)), 0);
