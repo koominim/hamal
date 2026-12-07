@@ -245,12 +245,16 @@
   /* overflow:hidden גוזר את פס הצבע לצורת הלשונית בדיוק — בלעדיו הפינות
      שלו בולטות מעבר לרדיוס של המסגרת בפיקסל-שניים */
   .tab{position:relative; overflow:hidden; display:flex; align-items:center; gap:10px; flex:0 0 auto;
-    border:1px solid transparent; border-bottom:none; background:transparent; color:var(--muted);
+    border:1px solid transparent; border-bottom:none; color:var(--muted);
     border-radius:16px 16px 0 0; padding:11px 20px 12px; margin-bottom:-1px;
+    background:color-mix(in srgb, var(--line) 30%, transparent);
     font-family:inherit; font-size:15.5px; font-weight:700; cursor:pointer; white-space:nowrap;
     transition:color .13s, background .13s}
   .tab:hover{color:var(--text)}
-  .tab.on{background:var(--page); color:var(--text); border-color:var(--line-strong)}
+  /* הלשונית הפעילה = חתיכה אחת עם התוכן: אותו צבע כמו הדף, בלי קו מתחתיה
+     (2px חפיפה, כדי שגם בזום של 125%/150% לא יישאר קו שערה), והצללה עדינה למעלה */
+  .tab.on{background:var(--page); color:var(--text); border-color:var(--line-strong);
+    margin-bottom:-2px; padding-bottom:14px; z-index:1; box-shadow:0 -4px 10px -6px rgba(0,0,0,.14)}
   /* פס בצבע הקטגוריה על גב הלשונית הפעילה.
      inset-inline:0 ו-top:0 ולא -1px: המיקום נמדד מתיבת הריפוד, כלומר *בתוך*
      המסגרת — כך הפס לא חורג מגבולות הלשונית. עבה יותר במקום רחב יותר. */
@@ -541,7 +545,7 @@
   .col-list{position:relative; min-height:26px}
   .col-empty{color:var(--muted-2); font-size:12px; text-align:center; padding:8px 0 12px}
   .drop-line{position:absolute; left:4px; right:4px; height:3px; border-radius:3px; background:var(--brand);
-    box-shadow:0 0 0 3px var(--ring); pointer-events:none; z-index:5}
+    box-shadow:0 0 0 3px var(--ring); pointer-events:none; z-index:5; transition:top .09s ease-out}
 
   /* ---------- Card (קומפקטי) ---------- */
   .card{position:relative; background:var(--surface); border:1px solid var(--line); border-radius:16px;
@@ -681,12 +685,17 @@
   /* drag float */
   .drag-float{position:fixed; top:0; left:0; z-index:1000; pointer-events:none; will-change:transform;
     transform-origin:top right; filter:drop-shadow(0 12px 22px rgba(0,0,0,.22))}
-  .drag-float .trow{margin:0; transform:rotate(-1.4deg) scale(1.02); border-color:var(--brand);
-    box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  /* בלי הטיה: כרטיס עקום שקופץ לאצבע הרגיש "לא חלק" (יאיר, 7.12) */
+  .drag-float .trow{margin:0; transform:scale(1.015); border-color:var(--brand);
+    box-shadow:0 10px 24px rgba(0,0,0,.18)}
+  .drag-float.landing{transition:transform .17s cubic-bezier(.2,.8,.3,1)}
+  /* בזמן גרירה שורות אחרות לא "קופצות" בריחוף כשהעכבר עובר מעליהן */
+  body.dragging .trow:hover{transform:none; box-shadow:var(--shadow); border-color:var(--line)}
   .flip{transition:transform .2s cubic-bezier(.2,.8,.3,1)}
 
   /* ---------- Shopping list ---------- */
-  .shop{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); overflow:hidden}
+  .shop{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); overflow:hidden;
+    max-width:760px; margin-inline:auto}   /* במחשב הרשימה הייתה רחבה מדי (יאיר, 7.12) */
   .shop-head{display:flex; align-items:center; gap:9px; padding:14px 16px; border-bottom:1px solid var(--line);
     font-weight:700; font-size:15px}
   .shop-head .n{margin-inline-start:auto; font-size:12.5px; color:var(--muted); font-weight:700}
@@ -748,11 +757,11 @@
   .gitem .ibtn{width:27px; height:27px}
   /* גרירה */
   .shop-drop{position:absolute; inset-inline:8px; height:3px; border-radius:3px; background:var(--brand);
-    box-shadow:0 0 0 3px var(--ring); pointer-events:none; z-index:5}
+    box-shadow:0 0 0 3px var(--ring); pointer-events:none; z-index:5; transition:top .09s ease-out}
   .shop-float{position:fixed; top:0; left:0; z-index:1000; pointer-events:none; will-change:transform;
     filter:drop-shadow(0 12px 22px rgba(0,0,0,.22))}
   .shop-float .gitem{margin:0; background:var(--surface); border-color:var(--brand);
-    transform:rotate(-1deg) scale(1.02); padding:11px 14px}
+    transform:scale(1.015); padding:11px 14px}
   .shop-sep{display:flex; align-items:center; gap:9px; margin:16px 2px 9px; color:var(--muted); font-size:12.5px; font-weight:700}
   .shop-sep::before,.shop-sep::after{content:""; height:1px; background:var(--line); flex:1}
   .shop-empty{color:var(--muted); text-align:center; padding:22px 8px; font-size:14px; line-height:1.7}
@@ -1591,6 +1600,12 @@ const Card = React.memo(function Card({ it, cats, catMap, onStatus, onRemove, on
     <article ref={refCb} className={'trow st-'+st+(done?' is-done':'')+((tagOpen||repOpen)?' pop':'')} data-cardid={floating?undefined:String(it.id)}
       style={rowStyle(st)}
       onPointerDown={(e)=>{ if(!floating && onRowDown) onRowDown(e, it); }}>
+      {/* ידית הגרירה בצד ימין, לפני תיבת הסימון (יאיר, 7.12.2026) */}
+      {(floating || onGripDown) && (
+        <span className="tgrip" title="גרירה לסידור" onPointerDown={(e)=>{ if(!floating) onGripDown(e, it); }}>
+          <Icon path={I.grip} size={17} stroke={2.4} />
+        </span>
+      )}
       <button className="tcheck no-drag" title={done?'החזר לפתוח':'סמן כבוצע'}
         onClick={()=>onStatus(it, done?'todo':'done')}>
         {done && <Icon path={I.check} size={16} stroke={3.2} />}
@@ -1657,11 +1672,6 @@ const Card = React.memo(function Card({ it, cats, catMap, onStatus, onRemove, on
           </button>
         )}
         {!floating && <button className="ibtn del no-drag" title="מחיקה" onClick={()=>onRemove(it)}><Icon path={I.trash} size={15} /></button>}
-        {!floating && onGripDown && (
-          <span className="tgrip" title="גרירה לסידור" onPointerDown={(e)=>onGripDown(e, it)}>
-            <Icon path={I.grip} size={17} stroke={2.4} />
-          </span>
-        )}
       </div>
 
       {repOpen && !floating && (
@@ -2318,7 +2328,7 @@ function AISetup({ cfg, onClose, onSave }){
         </div>
         <div className="modal-body">
           <p className="aihelp">
-            הבקשות נשלחות לבוט שלכם, ושם יושב מפתח Gemini — הוא לא מגיע לדפדפן.
+            הבקשות נשלחות לבוט שלכם, לאותו מוח (Claude) שעונה בוואטסאפ. המפתח לא מגיע לדפדפן.
             הכתובת והטוקן נשמרים במכשיר הזה בלבד.
           </p>
           <label className="ailbl">קוד חיבור — שלחו לבוט בפרטי "קוד לאפליקציה" והדביקו כאן</label>
@@ -3133,8 +3143,22 @@ function App(){
        קרה ממש אחרי התזוזה האחרונה, ייתכן שהפריים הזה עוד לא רץ. מודדים
        פה שוב, סינכרונית, לפי d.x/d.y שכן תמיד עדכניים — אחרת הפריט עלול
        לנחות לא במקום שבו באמת שוחרר. */
-    if (d){ const t = computeTarget(d.x, d.y); finalizeDrag(d.id, t.col, t.index); }
-    dragRef.current=null; setDrag(null); setDropTarget(null);
+    if (!d){ dragRef.current=null; setDrag(null); setDropTarget(null); return; }
+    const t = computeTarget(d.x, d.y);
+    /* אנימציה אחת בשחרור: הכרטיס המרחף "נוחת" בקו, ורק אז הרשימה מתעדכנת */
+    const fl = floatRef.current, listEl = listRefs.current.list, home = cardEls.current[d.id];
+    const finish = () => {
+      if (home) home.classList.remove('ghost');
+      delete prevRects.current[d.id];   /* בלי FLIP לכרטיס עצמו — הוא כבר נחת */
+      finalizeDrag(d.id, t.col, t.index);
+      dragRef.current=null; setDrag(null); setDropTarget(null);
+    };
+    if (fl && listEl && home && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const lr = listEl.getBoundingClientRect(), hr = home.getBoundingClientRect();
+      fl.classList.add('landing');
+      fl.style.transform = 'translate('+hr.left+'px,'+(lr.top + t.y + (t.index>0 ? 5 : 0))+'px)';
+      setTimeout(finish, 170);
+    } else finish();
   };
 
   const startDrag = (e, it) => {
@@ -3142,6 +3166,7 @@ function App(){
     const cardEl = cardEls.current[it.id]; if(!cardEl) return;
     const r = cardEl.getBoundingClientRect();
     const col = 'list';
+    cardEl.classList.add('ghost');
     dragRef.current = { id:it.id, w:r.width, h:r.height, offx:e.clientX-r.left, offy:e.clientY-r.top, x:e.clientX, y:e.clientY, col, index:0 };
     const t = computeTarget(e.clientX, e.clientY); dragRef.current.col=t.col; dragRef.current.index=t.index; dragRef.current.y0=t.y;
     setDrag({ id:it.id, w:r.width, h:r.height, offx:e.clientX-r.left, offy:e.clientY-r.top });
@@ -3299,8 +3324,9 @@ function App(){
   /* רשימה אחת: פתוחות למעלה לפי הסדר, שבוצעו יורדות לתחתית */
   let taskList = boardItems.slice().sort(byListOrder);
 
-  /* בזמן גרירה — הפריט הנגרר יוצא מהרשימה (מוצג כרחף); קו־הכנסה מסמן את היעד */
-  if (drag){ taskList = taskList.filter(i => i.id!==drag.id); }
+  /* בזמן גרירה הפריט הנגרר נשאר במקומו כצל שקוף (startDrag מוסיף .ghost), כדי
+     שהרשימה לא "תקפוץ" למעלה ברגע ההרמה — זה מה שהרגיש לא חלק (יאיר, 7.12).
+     computeTarget ו-finalizeDrag ממילא מתעלמים ממנו. */
 
   const groceryItems = items.filter(i => i.category==='grocery');
   const draggedItem = drag ? items.find(i=>i.id===drag.id) : null;
@@ -3610,7 +3636,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
      עורכים את ה-JSX ולא מריצים את הבנייה מחדש, החתימה לא תתאים והאפליקציה
      תתרגם בעצמה בזמן ריצה — כלומר עריכה ישירה תמיד עובדת, רק לאט יותר.
      נבנה ע"י scripts/build-compiled.ps1 (ראו HANDOFF.md). -->
-<script type="text/plain" id="app-compiled" data-sig="reze38.191182">
+<script type="text/plain" id="app-compiled" data-sig="cahbia.192160">
 const {
   useState,
   useEffect,
@@ -4678,7 +4704,17 @@ const Card = React.memo(function Card({
     onPointerDown: e => {
       if (!floating && onRowDown) onRowDown(e, it);
     }
-  }, /*#__PURE__*/React.createElement("button", {
+  }, (floating || onGripDown) && /*#__PURE__*/React.createElement("span", {
+    className: "tgrip",
+    title: "גרירה לסידור",
+    onPointerDown: e => {
+      if (!floating) onGripDown(e, it);
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    path: I.grip,
+    size: 17,
+    stroke: 2.4
+  })), /*#__PURE__*/React.createElement("button", {
     className: "tcheck no-drag",
     title: done ? 'החזר לפתוח' : 'סמן כבוצע',
     onClick: () => onStatus(it, done ? 'todo' : 'done')
@@ -4809,14 +4845,6 @@ const Card = React.memo(function Card({
   }, /*#__PURE__*/React.createElement(Icon, {
     path: I.trash,
     size: 15
-  })), !floating && onGripDown && /*#__PURE__*/React.createElement("span", {
-    className: "tgrip",
-    title: "גרירה לסידור",
-    onPointerDown: e => onGripDown(e, it)
-  }, /*#__PURE__*/React.createElement(Icon, {
-    path: I.grip,
-    size: 17,
-    stroke: 2.4
   }))), repOpen && !floating && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "tagback no-drag",
     onClick: () => setRepOpen(false)
@@ -5838,7 +5866,7 @@ function AISetup({
     className: "modal-body"
   }, /*#__PURE__*/React.createElement("p", {
     className: "aihelp"
-  }, "הבקשות נשלחות לבוט שלכם, ושם יושב מפתח Gemini — הוא לא מגיע לדפדפן. הכתובת והטוקן נשמרים במכשיר הזה בלבד."), /*#__PURE__*/React.createElement("label", {
+  }, "הבקשות נשלחות לבוט שלכם, לאותו מוח (Claude) שעונה בוואטסאפ. המפתח לא מגיע לדפדפן. הכתובת והטוקן נשמרים במכשיר הזה בלבד."), /*#__PURE__*/React.createElement("label", {
     className: "ailbl"
   }, "קוד חיבור — שלחו לבוט בפרטי \"קוד לאפליקציה\" והדביקו כאן"), /*#__PURE__*/React.createElement("input", {
     className: "aiinp",
@@ -7137,13 +7165,32 @@ function App() {
        קרה ממש אחרי התזוזה האחרונה, ייתכן שהפריים הזה עוד לא רץ. מודדים
        פה שוב, סינכרונית, לפי d.x/d.y שכן תמיד עדכניים — אחרת הפריט עלול
        לנחות לא במקום שבו באמת שוחרר. */
-    if (d) {
-      const t = computeTarget(d.x, d.y);
-      finalizeDrag(d.id, t.col, t.index);
+    if (!d) {
+      dragRef.current = null;
+      setDrag(null);
+      setDropTarget(null);
+      return;
     }
-    dragRef.current = null;
-    setDrag(null);
-    setDropTarget(null);
+    const t = computeTarget(d.x, d.y);
+    /* אנימציה אחת בשחרור: הכרטיס המרחף "נוחת" בקו, ורק אז הרשימה מתעדכנת */
+    const fl = floatRef.current,
+      listEl = listRefs.current.list,
+      home = cardEls.current[d.id];
+    const finish = () => {
+      if (home) home.classList.remove('ghost');
+      delete prevRects.current[d.id]; /* בלי FLIP לכרטיס עצמו — הוא כבר נחת */
+      finalizeDrag(d.id, t.col, t.index);
+      dragRef.current = null;
+      setDrag(null);
+      setDropTarget(null);
+    };
+    if (fl && listEl && home && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const lr = listEl.getBoundingClientRect(),
+        hr = home.getBoundingClientRect();
+      fl.classList.add('landing');
+      fl.style.transform = 'translate(' + hr.left + 'px,' + (lr.top + t.y + (t.index > 0 ? 5 : 0)) + 'px)';
+      setTimeout(finish, 170);
+    } else finish();
   };
   const startDrag = (e, it) => {
     if (e.button != null && e.button !== 0) return;
@@ -7151,6 +7198,7 @@ function App() {
     if (!cardEl) return;
     const r = cardEl.getBoundingClientRect();
     const col = 'list';
+    cardEl.classList.add('ghost');
     dragRef.current = {
       id: it.id,
       w: r.width,
@@ -7390,10 +7438,10 @@ function App() {
   /* רשימה אחת: פתוחות למעלה לפי הסדר, שבוצעו יורדות לתחתית */
   let taskList = boardItems.slice().sort(byListOrder);
 
-  /* בזמן גרירה — הפריט הנגרר יוצא מהרשימה (מוצג כרחף); קו־הכנסה מסמן את היעד */
-  if (drag) {
-    taskList = taskList.filter(i => i.id !== drag.id);
-  }
+  /* בזמן גרירה הפריט הנגרר נשאר במקומו כצל שקוף (startDrag מוסיף .ghost), כדי
+     שהרשימה לא "תקפוץ" למעלה ברגע ההרמה — זה מה שהרגיש לא חלק (יאיר, 7.12).
+     computeTarget ו-finalizeDrag ממילא מתעלמים ממנו. */
+
   const groceryItems = items.filter(i => i.category === 'grocery');
   const draggedItem = drag ? items.find(i => i.id === drag.id) : null;
 
