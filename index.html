@@ -766,6 +766,61 @@
   .shop-sep::before,.shop-sep::after{content:""; height:1px; background:var(--line); flex:1}
   .shop-empty{color:var(--muted); text-align:center; padding:22px 8px; font-size:14px; line-height:1.7}
 
+
+  /* ---------- תמונה למוצר ---------- */
+  .gthumb{width:34px; height:34px; border-radius:8px; object-fit:cover; flex:0 0 auto; cursor:zoom-in;
+    box-shadow:0 0 0 1px var(--line)}
+  .ibtn.cam.busy{opacity:.45; pointer-events:none}
+  .pv{position:fixed; inset:0; z-index:1200; background:rgba(15,16,12,.72); display:flex; align-items:center; justify-content:center; padding:20px}
+  .pv-card{position:relative; background:var(--surface); border-radius:18px; padding:12px; max-width:420px; width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,.35); text-align:center}
+  .pv-card img{display:block; width:100%; max-height:62vh; object-fit:contain; border-radius:12px; background:var(--tile-bg)}
+  .pv-t{font-size:18px; font-weight:700; margin:12px 4px 4px}
+  .pv-acts{display:flex; gap:8px; justify-content:center; margin-top:10px}
+  .pv-b{border:1px solid var(--line-strong); background:var(--surface-2); color:var(--text); border-radius:10px;
+    padding:10px 16px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit}
+  .pv-x{position:absolute; top:-12px; inset-inline-start:-12px; width:40px; height:40px; border-radius:50%; border:none;
+    background:var(--surface); color:var(--text); box-shadow:0 4px 12px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; cursor:pointer}
+
+  /* ---------- מצב "בסופר" ---------- */
+  .store-go{margin-inline-start:10px; border:1px solid var(--brand); background:var(--tint); color:var(--brand-ink);
+    border-radius:999px; padding:7px 14px; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap}
+  .store-go:hover{box-shadow:var(--shadow)}
+  body.store-open{overflow:hidden}
+  .store{position:fixed; inset:0; z-index:1100; background:var(--page); display:flex; flex-direction:column}
+  .store-top{padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--page); border-bottom:1px solid var(--line);
+    box-shadow:0 4px 12px -8px rgba(0,0,0,.18)}
+  .store-h{display:flex; align-items:center; gap:12px; max-width:640px; margin:0 auto}
+  .store-title{font-size:22px; font-weight:800}
+  .store-left{font-size:16px; font-weight:700; color:var(--muted); margin-inline-start:auto}
+  .store-x{width:46px; height:46px; border-radius:50%; border:1px solid var(--line-strong); background:var(--surface);
+    color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto}
+  .store-bar{max-width:640px; margin:10px auto 0; height:6px; border-radius:6px; background:var(--tile-bg); overflow:hidden}
+  .store-bar i{display:block; height:100%; background:var(--done-dot); border-radius:6px; transition:width .25s ease}
+  .store-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 12px calc(28px + env(safe-area-inset-bottom))}
+  .store-sec{max-width:640px; margin:0 auto}
+  .store-sec h3{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; color:var(--muted); margin:18px 6px 8px}
+  .store-sec h3 span{margin-inline-start:auto; background:var(--tile-bg); color:var(--muted); border-radius:999px; padding:1px 10px; font-size:13px}
+  .store-sec h3 span.ok{background:var(--done-bg); color:var(--done-tx)}
+  .srow{display:flex; align-items:center; gap:14px; min-height:62px; padding:10px 16px; margin-bottom:8px; background:var(--surface);
+    border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); cursor:pointer;
+    -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; transition:opacity .2s, background .2s}
+  .srow:active{background:var(--tile-bg)}
+  .sbox{width:32px; height:32px; border-radius:10px; border:2.2px solid var(--line-strong); flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; color:#fff; transition:.15s}
+  .sname{flex:1; min-width:0; font-size:20px; font-weight:700; line-height:1.3; overflow-wrap:break-word}
+  .sqty{flex:0 0 auto; font-size:16px; font-weight:800; color:var(--brand-ink); background:var(--tint); border-radius:999px; padding:3px 12px}
+  .sthumb{width:48px; height:48px; border-radius:10px; object-fit:cover; flex:0 0 auto; box-shadow:0 0 0 1px var(--line)}
+  .srow.in{opacity:.5; background:var(--done-card); box-shadow:none}
+  .srow.in .sbox{background:var(--done-dot); border-color:var(--done-dot)}
+  .srow.in .sname{text-decoration:line-through; text-decoration-thickness:2px}
+  .store-empty{text-align:center; color:var(--muted); font-size:17px; padding:60px 0}
+  @media (max-width:900px){
+    .store-go{padding:6px 12px; font-size:13.5px}
+    .gthumb{width:28px; height:28px}
+    .gitem .ibtn.cam{width:26px}
+  }
+
   /* ---------- Sidebar ---------- */
   .side{display:flex; flex-direction:column; gap:13px}
   .panel{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); overflow:hidden}
@@ -1467,6 +1522,7 @@ function Icon({ path, size=20, stroke=1.9 }){
     strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html:path }} aria-hidden="true" />;
 }
 const I = {
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
   play:'<polygon points="6 3 20 12 6 21 6 3"/>',
   undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/>',
@@ -1738,7 +1794,153 @@ function GName({ it, onEdit }){
 /* ============ רשימת קניות — מסודרת לפי מחלקות, עם כמות וגרירה ============
    שתי רשימות באותה לשונית: סופר (מחולק למחלקות לפי מסלול החנות) ו"אחר"
    (בגדים, אלקטרוניקה וכו'). מתג אחד למעלה מחליף ביניהן. */
-function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onReorder, onEditTitle, onMoveList }){
+/* ============ תמונה למוצר (יאיר, 13.12.2026) ============
+   התמונה מוקטנת בטלפון (עד 360px, JPEG) ונשמרת בתוך הפריט עצמו, ב-details.img.
+   כך אין צורך באחסון קבצים חדש או בהגדרה כלשהי ב-Supabase, והיא מגיעה לטלפון
+   השני עם הפריט. ~20KB לתמונה. */
+const IMG_MAX = 360, IMG_BYTES = 60000;
+function shrinkImage(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const k = Math.min(1, IMG_MAX / Math.max(w, h)); w = Math.round(w*k); h = Math.round(h*k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.72, out = c.toDataURL('image/jpeg', q);
+      while (out.length > IMG_BYTES && q > 0.35){ q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+      out.length > IMG_BYTES * 1.4 ? reject(new Error('big')) : resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+const imgOf = (it) => { const v = it && it.details && it.details.img; return typeof v === 'string' && v.indexOf('data:image/') === 0 ? v : ''; };
+
+/* כפתור מצלמה: בטלפון נפתחת בחירה בין צילום לגלריה */
+function PhotoButton({ it, onPhoto }){
+  const ref = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    setBusy(true);
+    try { onPhoto(it, await shrinkImage(f)); }
+    catch(err){ alert('לא הצלחתי לקרוא את התמונה. נסו תמונה אחרת.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <React.Fragment>
+      <button className={'ibtn cam'+(busy?' busy':'')} title="הוספת תמונה" onClick={()=>ref.current && ref.current.click()}>
+        <Icon path={I.camera} size={15} />
+      </button>
+      <input ref={ref} type="file" accept="image/*" hidden onChange={pick} />
+    </React.Fragment>
+  );
+}
+
+/* תמונה מוגדלת, עם החלפה והסרה */
+function PhotoView({ it, onClose, onPhoto }){
+  const src = imgOf(it);
+  const ref = useRef(null);
+  const pick = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { onPhoto(it, await shrinkImage(f)); } catch(err){ alert('לא הצלחתי לקרוא את התמונה.'); }
+  };
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  if (!src) return null;
+  return (
+    <div className="pv" onClick={onClose}>
+      <div className="pv-card" onClick={e=>e.stopPropagation()}>
+        <img src={src} alt={it.title} />
+        <div className="pv-t">{it.title}</div>
+        {onPhoto && (
+          <div className="pv-acts">
+            <button className="pv-b" onClick={()=>ref.current && ref.current.click()}>החלפה</button>
+            <button className="pv-b" onClick={()=>{ onPhoto(it, null); onClose(); }}>הסרת התמונה</button>
+            <input ref={ref} type="file" accept="image/*" hidden onChange={pick} />
+          </div>
+        )}
+        <button className="pv-x" title="סגירה" onClick={onClose}><Icon path={I.x} size={20} /></button>
+      </div>
+    </div>
+  );
+}
+
+/* ============ מצב "בסופר" (יאיר, 13.12.2026) ============
+   מסך מלא ונקי: רק המוצרים לפי מחלקות, שורות גדולות, נגיעה בכל השורה = בעגלה.
+   מה שסומן נשאר במקומו (מחוק ודהוי) עד שיוצאים, כדי ששום שורה לא תזוז מתחת
+   לאצבע ולא יסמנו בטעות את המוצר הבא. נגיעה נוספת מחזירה. המסך לא נכבה בזמן
+   הקנייה (Wake Lock, איפה שהדפדפן תומך). */
+function StoreMode({ items, list, onToggle, onClose }){
+  const meta = listMeta(list);
+  const mine = items.filter(i => listOf(i) === meta.key);
+  const [seen] = useState(() => new Set(mine.filter(i => !i.done).map(i => String(i.id))));
+  const [photo, setPhoto] = useState(null);
+  const shown = mine.filter(i => !i.done || seen.has(String(i.id)));
+  const left = shown.filter(i => !i.done).length;
+  const total = shown.length;
+  const groups = {}; meta.order.forEach(k => groups[k] = []);
+  shown.forEach(i => { const d = deptOf(i); (groups[d] || groups[meta.fallback]).push(i); });
+  meta.order.forEach(k => groups[k].sort((a,b)=>sortOf(a)-sortOf(b)));
+  const depts = meta.order.filter(k => groups[k].length);
+
+  useEffect(() => {
+    let lock = null, dead = false;
+    const get = async () => { try{ if (navigator.wakeLock && document.visibilityState==='visible') lock = await navigator.wakeLock.request('screen'); }catch(e){} };
+    get();
+    const vis = () => { if (!dead && document.visibilityState==='visible') get(); };
+    document.addEventListener('visibilitychange', vis);
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    document.body.classList.add('store-open');
+    return () => { dead = true; document.removeEventListener('visibilitychange', vis); window.removeEventListener('keydown', k);
+      document.body.classList.remove('store-open'); try{ lock && lock.release(); }catch(e){} };
+  }, [onClose]);
+
+  return (
+    <div className="store">
+      <div className="store-top">
+        <div className="store-h">
+          <span className="store-title">{meta.em} בסופר</span>
+          <span className="store-left">{left ? 'נשארו ' + left : 'הכל בעגלה 🎉'}</span>
+          <button className="store-x" title="יציאה ממצב בסופר" onClick={onClose}><Icon path={I.x} size={22} /></button>
+        </div>
+        <div className="store-bar"><i style={{ width: (total ? (total-left)/total*100 : 100) + '%' }}></i></div>
+      </div>
+      <div className="store-body">
+        {total === 0 && <div className="store-empty">הרשימה ריקה 🛒</div>}
+        {depts.map(dk => { const dp = meta.map[dk]; const n = groups[dk].filter(i=>!i.done).length; return (
+          <section className="store-sec" key={dk}>
+            <h3>{dp.em} {dp.label}{n ? <span>{n}</span> : <span className="ok">✓</span>}</h3>
+            {groups[dk].map(it => { const q = qtyOf(it); const src = imgOf(it); return (
+              <div key={it.id} className={'srow'+(it.done?' in':'')} role="button"
+                onClick={(e)=>{ if (e.target.closest('.sthumb')) return; onToggle(it, !it.done); }}>
+                <span className="sbox">{it.done && <Icon path={I.check} size={20} stroke={3.2} />}</span>
+                <span className="sname">{it.title}</span>
+                {q>1 && <span className="sqty">×{q}</span>}
+                {src && <img className="sthumb" src={src} alt="" onClick={()=>setPhoto(it)} />}
+              </div>
+            ); })}
+          </section>
+        ); })}
+      </div>
+      {photo && <PhotoView it={photo} onClose={()=>setPhoto(null)} />}
+    </div>
+  );
+}
+
+function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onReorder, onEditTitle, onMoveList, onPhoto }){
+  const [store, setStore] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const closeStore = useCallback(() => setStore(false), []);
+  const closeView = useCallback(() => setViewing(null), []);
   const meta = listMeta(list);
   const mine = items.filter(i => listOf(i) === meta.key);
   const active = mine.filter(i => !i.done);
@@ -1839,6 +2041,9 @@ function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onR
         <span className="ic" style={{ width:30, height:30, background:hexA(cat.color,0.2), color:cat.color }}><Icon path={cat.icon} size={17} /></span>
         רשימת קניות
         <span className="n">{active.length} לקנייה</span>
+        {active.length > 0 && (
+          <button className="store-go" onClick={()=>setStore(true)}>🛒 מצב בסופר</button>
+        )}
       </div>
       {/* שתי הרשימות. הסופר ראשון — הוא זה שנפתח בתוך החנות */}
       <div className="shop-switch">
@@ -1873,6 +2078,9 @@ function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onR
                 <div className="gmain">
                   <GName it={it} onEdit={onEditTitle} />
                   <div className="gctl">
+                    {imgOf(it)
+                      ? <img className="gthumb" src={imgOf(it)} alt="" title="הצגת התמונה" onClick={()=>setViewing(it)} />
+                      : (onPhoto && <PhotoButton it={it} onPhoto={onPhoto} />)}
                     {who!=='app' && <Avatar who={who} size={22} />}
                     <div className="qty">
                       <button className="qbtn" title="פחות" onClick={()=>onQty(it,-1)} disabled={q<=1}><Icon path={I.minus} size={15} stroke={2.6} /></button>
@@ -1908,6 +2116,8 @@ function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onR
           <div className="gitem"><span className="gname">{drag.title}</span>{drag.qty>1 && <span className="gqty">×{drag.qty}</span>}</div>
         </div>
       )}
+      {store && <StoreMode items={items} list={meta.key} onToggle={onToggle} onClose={closeStore} />}
+      {viewing && <PhotoView it={items.find(i => i.id === viewing.id) || viewing} onClose={closeView} onPhoto={onPhoto} />}
     </div>
   );
 }
@@ -2914,6 +3124,16 @@ function App(){
 
   /* העברת מוצר בין רשימת הסופר לרשימה השנייה. הסיווג האוטומטי טועה
      לפעמים, וזו הדרך לתקן אותו בלחיצה — כולל בחירת מחלקה מתאימה ביעד. */
+  /* תמונה למוצר: data URL קטן ב-details.img; null מסיר */
+  const setPhoto = async (it, img) => {
+    const details = Object.assign({}, it.details);
+    if (img) details.img = img; else delete details.img;
+    patchLocal(it.id, i => ({ ...i, details }));
+    if (String(it.id).startsWith('tmp-')) return;
+    const { error } = await sb.from('items').update({ details }).eq('id', it.id);
+    if (error) { console.error('photo', error); notify('התמונה לא נשמרה — נסו שוב'); load(); }
+  };
+
   const moveShopList = async (it, target) => {
     const dept = target === 'other'
       ? (classifyOther(it.title) || 'misc')
@@ -3475,7 +3695,7 @@ function App(){
           ) : isGrocery ? (
             <ShoppingList items={groceryItems} cat={activeCat} list={shopList} onList={setShopList}
               onToggle={toggleBought} onRemove={remove} onQty={setQty} onReorder={reorderGrocery}
-              onEditTitle={editTitle} onMoveList={moveShopList} />
+              onEditTitle={editTitle} onMoveList={moveShopList} onPhoto={setPhoto} />
           ) : (
             <div className="tasklist" ref={el => { listRefs.current.list = el; }}>
               {dropTarget && <div className="drop-line" style={{ top:dropTarget.y }}></div>}
@@ -3636,7 +3856,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
      עורכים את ה-JSX ולא מריצים את הבנייה מחדש, החתימה לא תתאים והאפליקציה
      תתרגם בעצמה בזמן ריצה — כלומר עריכה ישירה תמיד עובדת, רק לאט יותר.
      נבנה ע"י scripts/build-compiled.ps1 (ראו HANDOFF.md). -->
-<script type="text/plain" id="app-compiled" data-sig="cahbia.192160">
+<script type="text/plain" id="app-compiled" data-sig="1ouwsdw.200466">
 const {
   useState,
   useEffect,
@@ -4509,6 +4729,7 @@ function Icon({
   });
 }
 const I = {
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/>',
@@ -4961,6 +5182,269 @@ function GName({
 /* ============ רשימת קניות — מסודרת לפי מחלקות, עם כמות וגרירה ============
    שתי רשימות באותה לשונית: סופר (מחולק למחלקות לפי מסלול החנות) ו"אחר"
    (בגדים, אלקטרוניקה וכו'). מתג אחד למעלה מחליף ביניהן. */
+/* ============ תמונה למוצר (יאיר, 13.12.2026) ============
+   התמונה מוקטנת בטלפון (עד 360px, JPEG) ונשמרת בתוך הפריט עצמו, ב-details.img.
+   כך אין צורך באחסון קבצים חדש או בהגדרה כלשהי ב-Supabase, והיא מגיעה לטלפון
+   השני עם הפריט. ~20KB לתמונה. */
+const IMG_MAX = 360,
+  IMG_BYTES = 60000;
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth,
+        h = img.naturalHeight;
+      const k = Math.min(1, IMG_MAX / Math.max(w, h));
+      w = Math.round(w * k);
+      h = Math.round(h * k);
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.72,
+        out = c.toDataURL('image/jpeg', q);
+      while (out.length > IMG_BYTES && q > 0.35) {
+        q -= 0.12;
+        out = c.toDataURL('image/jpeg', q);
+      }
+      out.length > IMG_BYTES * 1.4 ? reject(new Error('big')) : resolve(out);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('decode'));
+    };
+    img.src = url;
+  });
+}
+const imgOf = it => {
+  const v = it && it.details && it.details.img;
+  return typeof v === 'string' && v.indexOf('data:image/') === 0 ? v : '';
+};
+
+/* כפתור מצלמה: בטלפון נפתחת בחירה בין צילום לגלריה */
+function PhotoButton({
+  it,
+  onPhoto
+}) {
+  const ref = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    setBusy(true);
+    try {
+      onPhoto(it, await shrinkImage(f));
+    } catch (err) {
+      alert('לא הצלחתי לקרוא את התמונה. נסו תמונה אחרת.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    className: 'ibtn cam' + (busy ? ' busy' : ''),
+    title: "הוספת תמונה",
+    onClick: () => ref.current && ref.current.click()
+  }, /*#__PURE__*/React.createElement(Icon, {
+    path: I.camera,
+    size: 15
+  })), /*#__PURE__*/React.createElement("input", {
+    ref: ref,
+    type: "file",
+    accept: "image/*",
+    hidden: true,
+    onChange: pick
+  }));
+}
+
+/* תמונה מוגדלת, עם החלפה והסרה */
+function PhotoView({
+  it,
+  onClose,
+  onPhoto
+}) {
+  const src = imgOf(it);
+  const ref = useRef(null);
+  const pick = async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      onPhoto(it, await shrinkImage(f));
+    } catch (err) {
+      alert('לא הצלחתי לקרוא את התמונה.');
+    }
+  };
+  useEffect(() => {
+    const k = e => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  if (!src) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pv",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pv-card",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("img", {
+    src: src,
+    alt: it.title
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "pv-t"
+  }, it.title), onPhoto && /*#__PURE__*/React.createElement("div", {
+    className: "pv-acts"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "pv-b",
+    onClick: () => ref.current && ref.current.click()
+  }, "החלפה"), /*#__PURE__*/React.createElement("button", {
+    className: "pv-b",
+    onClick: () => {
+      onPhoto(it, null);
+      onClose();
+    }
+  }, "הסרת התמונה"), /*#__PURE__*/React.createElement("input", {
+    ref: ref,
+    type: "file",
+    accept: "image/*",
+    hidden: true,
+    onChange: pick
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "pv-x",
+    title: "סגירה",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement(Icon, {
+    path: I.x,
+    size: 20
+  }))));
+}
+
+/* ============ מצב "בסופר" (יאיר, 13.12.2026) ============
+   מסך מלא ונקי: רק המוצרים לפי מחלקות, שורות גדולות, נגיעה בכל השורה = בעגלה.
+   מה שסומן נשאר במקומו (מחוק ודהוי) עד שיוצאים, כדי ששום שורה לא תזוז מתחת
+   לאצבע ולא יסמנו בטעות את המוצר הבא. נגיעה נוספת מחזירה. המסך לא נכבה בזמן
+   הקנייה (Wake Lock, איפה שהדפדפן תומך). */
+function StoreMode({
+  items,
+  list,
+  onToggle,
+  onClose
+}) {
+  const meta = listMeta(list);
+  const mine = items.filter(i => listOf(i) === meta.key);
+  const [seen] = useState(() => new Set(mine.filter(i => !i.done).map(i => String(i.id))));
+  const [photo, setPhoto] = useState(null);
+  const shown = mine.filter(i => !i.done || seen.has(String(i.id)));
+  const left = shown.filter(i => !i.done).length;
+  const total = shown.length;
+  const groups = {};
+  meta.order.forEach(k => groups[k] = []);
+  shown.forEach(i => {
+    const d = deptOf(i);
+    (groups[d] || groups[meta.fallback]).push(i);
+  });
+  meta.order.forEach(k => groups[k].sort((a, b) => sortOf(a) - sortOf(b)));
+  const depts = meta.order.filter(k => groups[k].length);
+  useEffect(() => {
+    let lock = null,
+      dead = false;
+    const get = async () => {
+      try {
+        if (navigator.wakeLock && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen');
+      } catch (e) {}
+    };
+    get();
+    const vis = () => {
+      if (!dead && document.visibilityState === 'visible') get();
+    };
+    document.addEventListener('visibilitychange', vis);
+    const k = e => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', k);
+    document.body.classList.add('store-open');
+    return () => {
+      dead = true;
+      document.removeEventListener('visibilitychange', vis);
+      window.removeEventListener('keydown', k);
+      document.body.classList.remove('store-open');
+      try {
+        lock && lock.release();
+      } catch (e) {}
+    };
+  }, [onClose]);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "store"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "store-top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "store-h"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "store-title"
+  }, meta.em, " בסופר"), /*#__PURE__*/React.createElement("span", {
+    className: "store-left"
+  }, left ? 'נשארו ' + left : 'הכל בעגלה 🎉'), /*#__PURE__*/React.createElement("button", {
+    className: "store-x",
+    title: "יציאה ממצב בסופר",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement(Icon, {
+    path: I.x,
+    size: 22
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "store-bar"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: (total ? (total - left) / total * 100 : 100) + '%'
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "store-body"
+  }, total === 0 && /*#__PURE__*/React.createElement("div", {
+    className: "store-empty"
+  }, "הרשימה ריקה 🛒"), depts.map(dk => {
+    const dp = meta.map[dk];
+    const n = groups[dk].filter(i => !i.done).length;
+    return /*#__PURE__*/React.createElement("section", {
+      className: "store-sec",
+      key: dk
+    }, /*#__PURE__*/React.createElement("h3", null, dp.em, " ", dp.label, n ? /*#__PURE__*/React.createElement("span", null, n) : /*#__PURE__*/React.createElement("span", {
+      className: "ok"
+    }, "✓")), groups[dk].map(it => {
+      const q = qtyOf(it);
+      const src = imgOf(it);
+      return /*#__PURE__*/React.createElement("div", {
+        key: it.id,
+        className: 'srow' + (it.done ? ' in' : ''),
+        role: "button",
+        onClick: e => {
+          if (e.target.closest('.sthumb')) return;
+          onToggle(it, !it.done);
+        }
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "sbox"
+      }, it.done && /*#__PURE__*/React.createElement(Icon, {
+        path: I.check,
+        size: 20,
+        stroke: 3.2
+      })), /*#__PURE__*/React.createElement("span", {
+        className: "sname"
+      }, it.title), q > 1 && /*#__PURE__*/React.createElement("span", {
+        className: "sqty"
+      }, "×", q), src && /*#__PURE__*/React.createElement("img", {
+        className: "sthumb",
+        src: src,
+        alt: "",
+        onClick: () => setPhoto(it)
+      }));
+    }));
+  })), photo && /*#__PURE__*/React.createElement(PhotoView, {
+    it: photo,
+    onClose: () => setPhoto(null)
+  }));
+}
 function ShoppingList({
   items,
   cat,
@@ -4971,8 +5455,13 @@ function ShoppingList({
   onQty,
   onReorder,
   onEditTitle,
-  onMoveList
+  onMoveList,
+  onPhoto
 }) {
+  const [store, setStore] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const closeStore = useCallback(() => setStore(false), []);
+  const closeView = useCallback(() => setViewing(null), []);
   const meta = listMeta(list);
   const mine = items.filter(i => listOf(i) === meta.key);
   const active = mine.filter(i => !i.done);
@@ -5141,7 +5630,10 @@ function ShoppingList({
     size: 17
   })), "רשימת קניות", /*#__PURE__*/React.createElement("span", {
     className: "n"
-  }, active.length, " לקנייה")), /*#__PURE__*/React.createElement("div", {
+  }, active.length, " לקנייה"), active.length > 0 && /*#__PURE__*/React.createElement("button", {
+    className: "store-go",
+    onClick: () => setStore(true)
+  }, "🛒 מצב בסופר")), /*#__PURE__*/React.createElement("div", {
     className: "shop-switch"
   }, SHOP_LISTS.map(l => /*#__PURE__*/React.createElement("button", {
     key: l.key,
@@ -5202,7 +5694,16 @@ function ShoppingList({
         onEdit: onEditTitle
       }), /*#__PURE__*/React.createElement("div", {
         className: "gctl"
-      }, who !== 'app' && /*#__PURE__*/React.createElement(Avatar, {
+      }, imgOf(it) ? /*#__PURE__*/React.createElement("img", {
+        className: "gthumb",
+        src: imgOf(it),
+        alt: "",
+        title: "הצגת התמונה",
+        onClick: () => setViewing(it)
+      }) : onPhoto && /*#__PURE__*/React.createElement(PhotoButton, {
+        it: it,
+        onPhoto: onPhoto
+      }), who !== 'app' && /*#__PURE__*/React.createElement(Avatar, {
         who: who,
         size: 22
       }), /*#__PURE__*/React.createElement("div", {
@@ -5279,7 +5780,16 @@ function ShoppingList({
     className: "gname"
   }, drag.title), drag.qty > 1 && /*#__PURE__*/React.createElement("span", {
     className: "gqty"
-  }, "×", drag.qty))));
+  }, "×", drag.qty))), store && /*#__PURE__*/React.createElement(StoreMode, {
+    items: items,
+    list: meta.key,
+    onToggle: onToggle,
+    onClose: closeStore
+  }), viewing && /*#__PURE__*/React.createElement(PhotoView, {
+    it: items.find(i => i.id === viewing.id) || viewing,
+    onClose: closeView,
+    onPhoto: onPhoto
+  }));
 }
 
 /* ============ תצוגת יומן ============
@@ -6802,6 +7312,26 @@ function App() {
 
   /* העברת מוצר בין רשימת הסופר לרשימה השנייה. הסיווג האוטומטי טועה
      לפעמים, וזו הדרך לתקן אותו בלחיצה — כולל בחירת מחלקה מתאימה ביעד. */
+  /* תמונה למוצר: data URL קטן ב-details.img; null מסיר */
+  const setPhoto = async (it, img) => {
+    const details = Object.assign({}, it.details);
+    if (img) details.img = img;else delete details.img;
+    patchLocal(it.id, i => ({
+      ...i,
+      details
+    }));
+    if (String(it.id).startsWith('tmp-')) return;
+    const {
+      error
+    } = await sb.from('items').update({
+      details
+    }).eq('id', it.id);
+    if (error) {
+      console.error('photo', error);
+      notify('התמונה לא נשמרה — נסו שוב');
+      load();
+    }
+  };
   const moveShopList = async (it, target) => {
     const dept = target === 'other' ? classifyOther(it.title) || 'misc' : classifyDept(it.title);
     const details = Object.assign({}, it.details, {
@@ -7636,7 +8166,8 @@ function App() {
     onQty: setQty,
     onReorder: reorderGrocery,
     onEditTitle: editTitle,
-    onMoveList: moveShopList
+    onMoveList: moveShopList,
+    onPhoto: setPhoto
   }) : /*#__PURE__*/React.createElement("div", {
     className: "tasklist",
     ref: el => {
