@@ -714,6 +714,15 @@
     padding:0 7px; font-size:11.5px; font-weight:700}
   .sw-b.on .c{background:color-mix(in srgb, var(--brand) 22%, var(--surface)); color:var(--brand-ink)}
   @media (max-width:900px){ .sw-b{padding:11px 10px; font-size:14.5px} }
+  /* סינון לפי מי — קטן ושקט מתחת למתג הרשימות */
+  .shop-who{display:flex; gap:6px; padding:8px 12px 0}
+  .sw-w{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:transparent;
+    color:var(--muted); border-radius:999px; padding:5px 12px; font-family:inherit; font-size:13px;
+    font-weight:700; cursor:pointer; transition:.13s}
+  .sw-w:hover{border-color:var(--line-strong); color:var(--text)}
+  .sw-w.on{background:var(--tint); color:var(--brand-ink); border-color:var(--brand)}
+  .sw-w .dot{width:8px; height:8px; border-radius:50%}
+  @media (max-width:900px){ .sw-w{padding:7px 14px; font-size:14px} }
 
   .shop-body{padding:8px 12px 14px; position:relative}
   .shop-sec{margin-top:2px}
@@ -1093,7 +1102,8 @@ function isMobileView(){ try{ return !!(window.matchMedia && window.matchMedia('
    נכנסו — פותחים את הלוח וממשיכים בדיוק מאיפה שעצרו. */
 const PREFS_LS = 'hamal_prefs_v1';
 const VIEW_KEYS = { sched:1, task:1, grocery:1 };
-const DEFAULT_PREFS = { view:'task', chips:[], calMode:'week', calOwners:null, shopList:'super' };
+const DEFAULT_PREFS = { view:'task', chips:[], calMode:'week', calOwners:null, shopList:'super', shopWho:'all' };
+const SHOP_WHO_KEYS = { all:1, yair:1, tamar:1 };
 const SHOP_LIST_KEYS = { super:1, other:1 };
 function loadPrefs(){
   /* ברירת המחדל היא כל הצ'יפים דלוקים — בלי 'other', שאין לו צ'יפ */
@@ -1119,6 +1129,7 @@ function loadPrefs(){
         calMode: CAL_MODE_KEYS[p.calMode] ? p.calMode : 'week',
         calOwners: cals.length ? cals : allCals(),
         shopList: SHOP_LIST_KEYS[p.shopList] ? p.shopList : 'super',
+        shopWho: SHOP_WHO_KEYS[p.shopWho] ? p.shopWho : 'all',
         calV: 2,
       };
     }
@@ -1281,7 +1292,7 @@ function deptOf(it){
 /* מטא-נתונים של המחלקה, מאיזו רשימה שלא תהיה */
 const SHOP_LISTS = [
   { key:'super', label:'סופר',  em:'🛒', depts:DEPTS,  order:DEPT_ORDER,  map:DEPT_MAP,  fallback:'general' },
-  { key:'other', label:'אחר',   em:'🏷️', depts:ODEPTS, order:ODEPT_ORDER, map:ODEPT_MAP, fallback:'misc' },
+  { key:'other', label:'שופינג', em:'🛍️', depts:ODEPTS, order:ODEPT_ORDER, map:ODEPT_MAP, fallback:'misc' },
 ];
 const listMeta = (k) => SHOP_LISTS.find(l => l.key===k) || SHOP_LISTS[0];
 function qtyOf(it){ const d = it.details || {}; const q = d.qty || d.quantity || d.כמות; const n = parseInt(q,10); return (n>0) ? n : 1; }
@@ -1936,12 +1947,17 @@ function StoreMode({ items, list, onToggle, onClose }){
   );
 }
 
-function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onReorder, onEditTitle, onMoveList, onPhoto }){
+/* סינון הקניות לפי מי (יאיר, 17.12): "כולם", או רק מה שרשום על יאיר / על
+   תמר. פריט משותף מופיע רק ב"כולם". */
+const SHOP_WHO = [ { key:'all', label:'כולם' }, { key:'yair' }, { key:'tamar' } ];
+function shopWhoMatch(it, who){ return who==='all' || memberOf(responsibleOf(it)) === MEMBERS[who]; }
+function ShoppingList({ items:allItems, who='all', onWho, cat, list, onList, onToggle, onRemove, onQty, onReorder, onEditTitle, onMoveList, onPhoto }){
   const [store, setStore] = useState(false);
   const [viewing, setViewing] = useState(null);
   const closeStore = useCallback(() => setStore(false), []);
   const closeView = useCallback(() => setViewing(null), []);
   const meta = listMeta(list);
+  const items = allItems.filter(i => shopWhoMatch(i, who));
   const mine = items.filter(i => listOf(i) === meta.key);
   const active = mine.filter(i => !i.done);
   const bought = mine.filter(i => i.done).sort((a,b)=> new Date(b.updated_at||b.created_at) - new Date(a.updated_at||a.created_at));
@@ -2054,6 +2070,16 @@ function ShoppingList({ items, cat, list, onList, onToggle, onRemove, onQty, onR
           </button>
         ))}
       </div>
+      {onWho && (
+        <div className="shop-who">
+          {SHOP_WHO.map(w => { const m = MEMBERS[w.key]; return (
+            <button key={w.key} className={'sw-w'+(w.key===who?' on':'')} onClick={()=>onWho(w.key)}>
+              {m && <span className="dot" style={{ background:m.color }}></span>}
+              {m ? m.name : w.label}
+            </button>
+          ); })}
+        </div>
+      )}
       <div className="shop-body" ref={bodyRef}>
         {emptyAll && (
           <div className="shop-empty">
@@ -2760,6 +2786,7 @@ function App(){
   const [extraTags, setExtraTags] = useState([]);
   const [calOwners, setCalOwners] = useState(prefs0.current.calOwners);
   const [shopList, setShopList] = useState(prefs0.current.shopList);
+  const [shopWho, setShopWho] = useState(prefs0.current.shopWho || 'all');
   /* שורת ה-AI: הגדרות החיבור, מצב עבודה, וספינר בזמן שהבוט חושב */
   const [ai, setAi] = useState(() => loadAI());
   const [aiOpen, setAiOpen] = useState(false);
@@ -2787,8 +2814,8 @@ function App(){
   const itemsRef = useRef(items); useEffect(()=>{ itemsRef.current = items; }, [items]);
   const chipsRef = useRef(chips); useEffect(()=>{ chipsRef.current = chips; }, [chips]);
   /* כל שינוי במצב התצוגה נשמר מיד — כך שסגירה של הטאב לא מאבדת אותו */
-  useEffect(() => { savePrefs({ view, chips, calMode, calOwners, shopList, calV:2 }); },
-    [view, chips, calMode, calOwners, shopList]);
+  useEffect(() => { savePrefs({ view, chips, calMode, calOwners, shopList, shopWho, calV:2 }); },
+    [view, chips, calMode, calOwners, shopList, shopWho]);
   /* מעקב אחרי רוחב המסך — קובע סדר תצוגה בנייד ומפעיל משיכה לרענון */
   const [mobile, setMobile] = useState(isMobileView);
   useEffect(() => {
@@ -3693,7 +3720,7 @@ function App(){
                 onHide={hideFromSchedule} mobile={mobile} mode={calMode} onMode={setCalMode} />
             )
           ) : isGrocery ? (
-            <ShoppingList items={groceryItems} cat={activeCat} list={shopList} onList={setShopList}
+            <ShoppingList items={groceryItems} who={shopWho} onWho={setShopWho} cat={activeCat} list={shopList} onList={setShopList}
               onToggle={toggleBought} onRemove={remove} onQty={setQty} onReorder={reorderGrocery}
               onEditTitle={editTitle} onMoveList={moveShopList} onPhoto={setPhoto} />
           ) : (
@@ -3758,7 +3785,7 @@ function App(){
               }}>
               <option value="task">משימות</option>
               <option value="grocery:super">קניות · סופר</option>
-              <option value="grocery:other">קניות · אחר</option>
+              <option value="grocery:other">קניות · שופינג</option>
             </select>
             </React.Fragment>
             )}
@@ -3856,7 +3883,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
      עורכים את ה-JSX ולא מריצים את הבנייה מחדש, החתימה לא תתאים והאפליקציה
      תתרגם בעצמה בזמן ריצה — כלומר עריכה ישירה תמיד עובדת, רק לאט יותר.
      נבנה ע"י scripts/build-compiled.ps1 (ראו HANDOFF.md). -->
-<script type="text/plain" id="app-compiled" data-sig="1ouwsdw.200466">
+<script type="text/plain" id="app-compiled" data-sig="zg8zm5.201513">
 const {
   useState,
   useEffect,
@@ -3981,7 +4008,13 @@ const DEFAULT_PREFS = {
   chips: [],
   calMode: 'week',
   calOwners: null,
-  shopList: 'super'
+  shopList: 'super',
+  shopWho: 'all'
+};
+const SHOP_WHO_KEYS = {
+  all: 1,
+  yair: 1,
+  tamar: 1
 };
 const SHOP_LIST_KEYS = {
   super: 1,
@@ -4009,6 +4042,7 @@ function loadPrefs() {
         calMode: CAL_MODE_KEYS[p.calMode] ? p.calMode : 'week',
         calOwners: cals.length ? cals : allCals(),
         shopList: SHOP_LIST_KEYS[p.shopList] ? p.shopList : 'super',
+        shopWho: SHOP_WHO_KEYS[p.shopWho] ? p.shopWho : 'all',
         calV: 2
       };
     }
@@ -4303,8 +4337,8 @@ const SHOP_LISTS = [{
   fallback: 'general'
 }, {
   key: 'other',
-  label: 'אחר',
-  em: '🏷️',
+  label: 'שופינג',
+  em: '🛍️',
   depts: ODEPTS,
   order: ODEPT_ORDER,
   map: ODEPT_MAP,
@@ -5445,8 +5479,24 @@ function StoreMode({
     onClose: () => setPhoto(null)
   }));
 }
+
+/* סינון הקניות לפי מי (יאיר, 17.12): "כולם", או רק מה שרשום על יאיר / על
+   תמר. פריט משותף מופיע רק ב"כולם". */
+const SHOP_WHO = [{
+  key: 'all',
+  label: 'כולם'
+}, {
+  key: 'yair'
+}, {
+  key: 'tamar'
+}];
+function shopWhoMatch(it, who) {
+  return who === 'all' || memberOf(responsibleOf(it)) === MEMBERS[who];
+}
 function ShoppingList({
-  items,
+  items: allItems,
+  who = 'all',
+  onWho,
   cat,
   list,
   onList,
@@ -5463,6 +5513,7 @@ function ShoppingList({
   const closeStore = useCallback(() => setStore(false), []);
   const closeView = useCallback(() => setViewing(null), []);
   const meta = listMeta(list);
+  const items = allItems.filter(i => shopWhoMatch(i, who));
   const mine = items.filter(i => listOf(i) === meta.key);
   const active = mine.filter(i => !i.done);
   const bought = mine.filter(i => i.done).sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at));
@@ -5643,7 +5694,21 @@ function ShoppingList({
     className: "em"
   }, l.em), l.label, counts[l.key] > 0 && /*#__PURE__*/React.createElement("span", {
     className: "c"
-  }, counts[l.key])))), /*#__PURE__*/React.createElement("div", {
+  }, counts[l.key])))), onWho && /*#__PURE__*/React.createElement("div", {
+    className: "shop-who"
+  }, SHOP_WHO.map(w => {
+    const m = MEMBERS[w.key];
+    return /*#__PURE__*/React.createElement("button", {
+      key: w.key,
+      className: 'sw-w' + (w.key === who ? ' on' : ''),
+      onClick: () => onWho(w.key)
+    }, m && /*#__PURE__*/React.createElement("span", {
+      className: "dot",
+      style: {
+        background: m.color
+      }
+    }), m ? m.name : w.label);
+  })), /*#__PURE__*/React.createElement("div", {
     className: "shop-body",
     ref: bodyRef
   }, emptyAll && /*#__PURE__*/React.createElement("div", {
@@ -6768,6 +6833,7 @@ function App() {
   const [extraTags, setExtraTags] = useState([]);
   const [calOwners, setCalOwners] = useState(prefs0.current.calOwners);
   const [shopList, setShopList] = useState(prefs0.current.shopList);
+  const [shopWho, setShopWho] = useState(prefs0.current.shopWho || 'all');
   /* שורת ה-AI: הגדרות החיבור, מצב עבודה, וספינר בזמן שהבוט חושב */
   const [ai, setAi] = useState(() => loadAI());
   const [aiOpen, setAiOpen] = useState(false);
@@ -6807,9 +6873,10 @@ function App() {
       calMode,
       calOwners,
       shopList,
+      shopWho,
       calV: 2
     });
-  }, [view, chips, calMode, calOwners, shopList]);
+  }, [view, chips, calMode, calOwners, shopList, shopWho]);
   /* מעקב אחרי רוחב המסך — קובע סדר תצוגה בנייד ומפעיל משיכה לרענון */
   const [mobile, setMobile] = useState(isMobileView);
   useEffect(() => {
@@ -8158,6 +8225,8 @@ function App() {
     onMode: setCalMode
   })) : isGrocery ? /*#__PURE__*/React.createElement(ShoppingList, {
     items: groceryItems,
+    who: shopWho,
+    onWho: setShopWho,
     cat: activeCat,
     list: shopList,
     onList: setShopList,
@@ -8250,7 +8319,7 @@ function App() {
     value: "grocery:super"
   }, "קניות · סופר"), /*#__PURE__*/React.createElement("option", {
     value: "grocery:other"
-  }, "קניות · אחר"))), /*#__PURE__*/React.createElement("div", {
+  }, "קניות · שופינג"))), /*#__PURE__*/React.createElement("div", {
     className: "who-pick"
   }, whoOptions.map(([val, mk]) => {
     const m = memberOf(mk);
