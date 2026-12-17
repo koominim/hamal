@@ -1101,7 +1101,8 @@ function isMobileView(){ try{ return !!(window.matchMedia && window.matchMedia('
    כל אחד את המצב האחרון שלו. אין כאן זיהוי משתמש ואין תלות בקישור שדרכו
    נכנסו — פותחים את הלוח וממשיכים בדיוק מאיפה שעצרו. */
 const PREFS_LS = 'hamal_prefs_v1';
-const VIEW_KEYS = { sched:1, task:1, grocery:1 };
+/* לשונית הלו"ז ירדה מהתצוגה (יאיר, 17.12); הקוד שלה נשאר */
+const VIEW_KEYS = { task:1, grocery:1 };
 const DEFAULT_PREFS = { view:'task', chips:[], calMode:'week', calOwners:null, shopList:'super', shopWho:'all' };
 const SHOP_WHO_KEYS = { all:1, yair:1, tamar:1 };
 const SHOP_LIST_KEYS = { super:1, other:1 };
@@ -1392,9 +1393,12 @@ const PRIMARY_KEYS = { task:1, grocery:1 };
    שהמשתמש ערך, כדי שהלשוניות יישארו עקביות בכל מכשיר. */
 const PRIMARY = [
   { key:'task',    label:'משימות', color:'#8a9a5b', icon:null },
-  { key:'grocery', label:'קניות',  color:'#cf9a45', icon:null },
-  { key:'sched',   label:'לו"ז',   color:'#6d8fb8', icon:null },
+  { key:'grocery', label:'סופר',   color:'#cf9a45', icon:null, list:'super' },
+  { key:'shop',    label:'שופינג', color:'#c07f9c', icon:null, list:'other' },
 ];
+/* סופר ושופינג הן לשוניות ראשיות (יאיר, 17.12). מאחורי הקלעים שתיהן אותה
+   תצוגת קניות (view='grocery'), והרשימה נבחרת ב-shopList. */
+const tabOfView = (view, shopList) => view==='grocery' ? (shopList==='other' ? 'shop' : 'grocery') : view;
 function primaryOf(it){ return it.category==='grocery' ? 'grocery' : 'task'; }
 /* תזכורת חוזרת ("להשקות עציצים כל שבוע") היא לא באמת משימה פתוחה — היא
    חוזרת לנצח ולכן היא לא מסומנת אף פעם, ורק תופחת ברשימה. היא נשארת בלו"ז
@@ -2057,21 +2061,12 @@ function ShoppingList({ items:allItems, who='all', onWho, cat, list, onList, onT
     <div className="shop">
       <div className="shop-head">
         <span className="ic" style={{ width:30, height:30, background:hexA(cat.color,0.2), color:cat.color }}><Icon path={cat.icon} size={17} /></span>
-        רשימת קניות
+        {meta.key==='super' ? 'קניות סופר' : 'שופינג'}
         <span className="n">{active.length} לקנייה</span>
-        {active.length > 0 && (
-          <button className="store-go" onClick={()=>setStore(true)}>🛒 מצב בסופר</button>
-        )}
+        {/* "מצב בסופר" ירד מהתצוגה (יאיר, 17.12) */}
       </div>
       {/* שתי הרשימות. הסופר ראשון — הוא זה שנפתח בתוך החנות */}
-      <div className="shop-switch">
-        {SHOP_LISTS.map(l => (
-          <button key={l.key} className={'sw-b'+(l.key===meta.key?' on':'')} onClick={()=>onList(l.key)}>
-            <span className="em">{l.em}</span>{l.label}
-            {counts[l.key]>0 && <span className="c">{counts[l.key]}</span>}
-          </button>
-        ))}
-      </div>
+      {/* סופר / שופינג נבחרים עכשיו בלשוניות הראשיות */}
       {onWho && (
         <div className="shop-who">
           {SHOP_WHO.map(w => { const m = MEMBERS[w.key]; return (
@@ -3585,8 +3580,8 @@ function App(){
   const doneToday = items.filter(i => i.done && isToday(new Date(i.updated_at || i.created_at))).length;
   const schedCount = items.filter(i => i.due_at && !i.done && !hiddenFromSchedule(i)
     && new Date(i.due_at) >= startOfToday()).length;
-  const primaryCount = (k) => k==='grocery'
-    ? items.filter(i => i.category==='grocery' && !i.done).length
+  const primaryCount = (k) => (k==='grocery' || k==='shop')
+    ? items.filter(i => i.category==='grocery' && !i.done && listOf(i)===(k==='shop' ? 'other' : 'super')).length
     : k==='sched' ? schedCount
     : items.filter(i => primaryOf(i)==='task' && !isRepeatItem(i)).length;
   const chipCount = (c) => items.filter(i => primaryOf(i)==='task' && matchesChip(i, c)).length;
@@ -3611,7 +3606,10 @@ function App(){
      שבו היא על המסך, והתוכן שמתחתיה מתחלף. קודם כל לשונית זכרה את מיקום
      הגלילה שלה — אבל חזרה למיקום עמוק (או ללשונית קצרה, שבה הגלילה
      המקסימלית קטנה מהמבוקש) קפצה את המסך פתאום למעלה. */
-  const pickView = (k) => {
+  const pickView = (tab) => {
+    const pt = PRIMARY.find(p => p.key===tab);
+    if (pt && pt.list) setShopList(pt.list);
+    const k = (pt && pt.list) ? 'grocery' : tab;
     if (k === view) return;
     const hdr = document.querySelector('header');
     const pin = hdr ? hdr.offsetHeight : 0;
@@ -3682,9 +3680,9 @@ function App(){
       {/* לשוניות חוצץ — אחת פתוחה בכל רגע, מחוברת לתוכן שמתחתיה */}
       <div className="tabs">
         {PRIMARY.map(p => {
-          const ic = p.key==='sched' ? I.cal : (catMap[p.key] ? catMap[p.key].icon : IC.task);
+          const ic = p.key==='shop' ? I.gift : (catMap[p.key] ? catMap[p.key].icon : IC.task);
           const col = p.color;
-          const on = view===p.key;
+          const on = tabOfView(view, shopList)===p.key;
           return (
             <button key={p.key} className={'tab'+(on?' on':'')} onClick={()=>pickView(p.key)}
               style={{ '--acc':col }}>
@@ -3885,7 +3883,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
      עורכים את ה-JSX ולא מריצים את הבנייה מחדש, החתימה לא תתאים והאפליקציה
      תתרגם בעצמה בזמן ריצה — כלומר עריכה ישירה תמיד עובדת, רק לאט יותר.
      נבנה ע"י scripts/build-compiled.ps1 (ראו HANDOFF.md). -->
-<script type="text/plain" id="app-compiled" data-sig="1orwq1a.201790">
+<script type="text/plain" id="app-compiled" data-sig="10fuep5.202005">
 const {
   useState,
   useEffect,
@@ -4000,8 +3998,8 @@ function isMobileView() {
    כל אחד את המצב האחרון שלו. אין כאן זיהוי משתמש ואין תלות בקישור שדרכו
    נכנסו — פותחים את הלוח וממשיכים בדיוק מאיפה שעצרו. */
 const PREFS_LS = 'hamal_prefs_v1';
+/* לשונית הלו"ז ירדה מהתצוגה (יאיר, 17.12); הקוד שלה נשאר */
 const VIEW_KEYS = {
-  sched: 1,
   task: 1,
   grocery: 1
 };
@@ -4531,15 +4529,20 @@ const PRIMARY = [{
   icon: null
 }, {
   key: 'grocery',
-  label: 'קניות',
+  label: 'סופר',
   color: '#cf9a45',
-  icon: null
+  icon: null,
+  list: 'super'
 }, {
-  key: 'sched',
-  label: 'לו"ז',
-  color: '#6d8fb8',
-  icon: null
+  key: 'shop',
+  label: 'שופינג',
+  color: '#c07f9c',
+  icon: null,
+  list: 'other'
 }];
+/* סופר ושופינג הן לשוניות ראשיות (יאיר, 17.12). מאחורי הקלעים שתיהן אותה
+   תצוגת קניות (view='grocery'), והרשימה נבחרת ב-shopList. */
+const tabOfView = (view, shopList) => view === 'grocery' ? shopList === 'other' ? 'shop' : 'grocery' : view;
 function primaryOf(it) {
   return it.category === 'grocery' ? 'grocery' : 'task';
 }
@@ -5683,22 +5686,9 @@ function ShoppingList({
   }, /*#__PURE__*/React.createElement(Icon, {
     path: cat.icon,
     size: 17
-  })), "רשימת קניות", /*#__PURE__*/React.createElement("span", {
+  })), meta.key === 'super' ? 'קניות סופר' : 'שופינג', /*#__PURE__*/React.createElement("span", {
     className: "n"
-  }, active.length, " לקנייה"), active.length > 0 && /*#__PURE__*/React.createElement("button", {
-    className: "store-go",
-    onClick: () => setStore(true)
-  }, "🛒 מצב בסופר")), /*#__PURE__*/React.createElement("div", {
-    className: "shop-switch"
-  }, SHOP_LISTS.map(l => /*#__PURE__*/React.createElement("button", {
-    key: l.key,
-    className: 'sw-b' + (l.key === meta.key ? ' on' : ''),
-    onClick: () => onList(l.key)
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "em"
-  }, l.em), l.label, counts[l.key] > 0 && /*#__PURE__*/React.createElement("span", {
-    className: "c"
-  }, counts[l.key])))), onWho && /*#__PURE__*/React.createElement("div", {
+  }, active.length, " לקנייה")), onWho && /*#__PURE__*/React.createElement("div", {
     className: "shop-who"
   }, SHOP_WHO.map(w => {
     const m = MEMBERS[w.key];
@@ -8050,7 +8040,7 @@ function App() {
   const openCount = items.filter(i => !i.done && primaryOf(i) === 'task' && !isRepeatItem(i)).length;
   const doneToday = items.filter(i => i.done && isToday(new Date(i.updated_at || i.created_at))).length;
   const schedCount = items.filter(i => i.due_at && !i.done && !hiddenFromSchedule(i) && new Date(i.due_at) >= startOfToday()).length;
-  const primaryCount = k => k === 'grocery' ? items.filter(i => i.category === 'grocery' && !i.done).length : k === 'sched' ? schedCount : items.filter(i => primaryOf(i) === 'task' && !isRepeatItem(i)).length;
+  const primaryCount = k => k === 'grocery' || k === 'shop' ? items.filter(i => i.category === 'grocery' && !i.done && listOf(i) === (k === 'shop' ? 'other' : 'super')).length : k === 'sched' ? schedCount : items.filter(i => primaryOf(i) === 'task' && !isRepeatItem(i)).length;
   const chipCount = c => items.filter(i => primaryOf(i) === 'task' && matchesChip(i, c)).length;
   const smartCats = allCats.filter(isSmartCat);
   const whoOptions = [['tamar', 'tamar'], ['yair', 'yair'], ['shared', 'app']];
@@ -8078,7 +8068,10 @@ function App() {
      שבו היא על המסך, והתוכן שמתחתיה מתחלף. קודם כל לשונית זכרה את מיקום
      הגלילה שלה — אבל חזרה למיקום עמוק (או ללשונית קצרה, שבה הגלילה
      המקסימלית קטנה מהמבוקש) קפצה את המסך פתאום למעלה. */
-  const pickView = k => {
+  const pickView = tab => {
+    const pt = PRIMARY.find(p => p.key === tab);
+    if (pt && pt.list) setShopList(pt.list);
+    const k = pt && pt.list ? 'grocery' : tab;
     if (k === view) return;
     const hdr = document.querySelector('header');
     const pin = hdr ? hdr.offsetHeight : 0;
@@ -8161,9 +8154,9 @@ function App() {
   }))))))), /*#__PURE__*/React.createElement("div", {
     className: "tabs"
   }, PRIMARY.map(p => {
-    const ic = p.key === 'sched' ? I.cal : catMap[p.key] ? catMap[p.key].icon : IC.task;
+    const ic = p.key === 'shop' ? I.gift : catMap[p.key] ? catMap[p.key].icon : IC.task;
     const col = p.color;
-    const on = view === p.key;
+    const on = tabOfView(view, shopList) === p.key;
     return /*#__PURE__*/React.createElement("button", {
       key: p.key,
       className: 'tab' + (on ? ' on' : ''),
